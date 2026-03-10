@@ -1,0 +1,57 @@
+module half_doublet #(
+parameter integer N_SAMPLES=256,
+parameter integer AMP=2000)
+(input wire clk,
+input wire rst,
+input wire start,
+output reg[15:0]y,
+output reg busy,
+output reg done
+);
+integer k;
+real pi;
+real theta;
+real s;
+reg running;
+initial begin
+pi=3.1415;
+running=1'b0;
+busy=1'b0;
+done=1'b0;
+y=16'sd0;
+k=0;
+end
+always @(posedge clk)begin
+if(rst)begin
+running<=1'b0;
+busy<=1'b0;
+done<=1'b0;
+y<=16'sd0;
+k<=0;
+end
+else begin
+done<=1'b0;
+if(!running && start)
+begin
+running<=1'b1;
+busy<=1'b1;
+k<=0;
+end
+if(running)begin
+theta=(pi*k)/(N_SAMPLES-1);
+s=$sin(theta);
+y<=$rtoi(AMP*s);
+if(k==(N_SAMPLES-1))begin
+running<=1'b0;
+busy<=1'b0;
+done<=1'b1;
+y<=16'sd0;
+k<=0;
+end
+else begin
+k<=k+1;
+end
+end else begin
+y<=16'sd0;
+end
+end
